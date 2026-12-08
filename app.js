@@ -261,6 +261,7 @@ async function loadCategories(){
  $('categories').innerHTML='<button class="cat active" data-filter="all">همه محصولات</button>'+
   categories.map(c=>`<button class="cat" data-filter="${esc(c.id)}">${esc(c.name)}</button>`).join('');
  $('pCategory').innerHTML=categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+ renderDiscoverySections();
 }
 
 $('categories').addEventListener('click',e=>{
@@ -282,6 +283,7 @@ async function loadProducts(){
   if(error)throw error;
   products=data||[];
   renderProducts();
+  renderDiscoverySections();
  }catch(error){
   console.error('بارگذاری محصولات:',error);
   $('productCount').textContent='دریافت محصولات ناموفق بود';
@@ -289,6 +291,17 @@ async function loadProducts(){
  }finally{
   clearTimeout(timeout);
  }
+}
+
+function renderDiscoverySections(){
+ const explore=$('exploreCategories'), arrivals=$('newArrivalProducts'), offers=$('specialOfferProducts');
+ if(explore){
+  explore.innerHTML='<a href="#shop" data-explore-category="all">همه محصولات</a>'+categories.map(c=>'<a href="#shop" data-explore-category="'+esc(c.id)+'">'+esc(c.name)+'</a>').join('');
+  explore.querySelectorAll('[data-explore-category]').forEach(link=>link.addEventListener('click',()=>{currentFilter=link.dataset.exploreCategory;$('categories').querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.filter===currentFilter));productSearch='';$('productSearch').value='';renderProducts();}));
+ }
+ const card=p=>{const off=Number(p.discount_price)>0&&Number(p.sale_price)>Number(p.discount_price);return '<article class="discovery-card"><button type="button" onclick="openProduct('+Number(p.id)+')">'+(p.image_url?'<img loading="lazy" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'')+'<div class="discovery-card-body">'+(off?'<span class="discovery-tag">پیشنهاد ویژه</span>':'')+'<h3>'+esc(p.name)+'</h3><div class="discovery-price">'+money(productPrice(p))+(off?'<span class="discovery-old">'+money(p.sale_price)+'</span>':'')+'</div></div></button></article>';};
+ if(arrivals){const rows=products.slice().sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0)).slice(0,8);arrivals.innerHTML=rows.length?rows.map(card).join(''):'<p class="empty">هنوز محصولی برای نمایش ثبت نشده است.</p>';}
+ if(offers){const rows=products.filter(p=>Number(p.discount_price)>0&&Number(p.sale_price)>Number(p.discount_price)).slice(0,8);offers.innerHTML=rows.length?rows.map(card).join(''):'<p class="empty">در حال حاضر محصول تخفیف‌دار فعالی وجود ندارد.</p>';}
 }
 
 function normalizeSearchText(value){
