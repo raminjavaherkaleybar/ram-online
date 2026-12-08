@@ -3,6 +3,8 @@ name: Site quality checks
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +28,9 @@ jobs:
         run: |
           node --check app.js
           node --check scripts/generate-product-pages.mjs
+          node --check assets/ram-online-experience.js
+          node --check service-worker.js
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
       - name: Validate site files, product pages and sitemap
         run: |
           node --input-type=module <<'NODE'
