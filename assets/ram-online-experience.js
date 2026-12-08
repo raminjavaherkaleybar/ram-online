@@ -13,8 +13,8 @@ ready(()=>{
  // Enhance the existing mobile dock; do not create a duplicate navigation bar.
  const dock=document.querySelector('.ram-mobile-dock');
  if(dock){
-  const cart=dock.querySelector('#ramDockCart');if(cart)cart.setAttribute('aria-label','باز کردن سبد خرید');
-  const account=dock.querySelector('#ramDockAccount');if(account)account.setAttribute('aria-label','ورود به حساب مشتری');
+  const cart=dock.querySelector('#ramDockCart');if(cart){cart.setAttribute('aria-label','باز کردن سبد خرید');cart.addEventListener('click',()=>document.getElementById('cartOpen')?.click());}
+  const account=dock.querySelector('#ramDockAccount');if(account){account.setAttribute('aria-label','ورود به حساب مشتری');account.addEventListener('click',()=>document.getElementById('customerAccountOpen')?.click());}
  }
  const cartCount=document.getElementById('cartCount');
  if(cartCount&&dock){const cartButton=dock.querySelector('#ramDockCart');if(cartButton&&!cartButton.querySelector('.ro-dock-count')){const b=document.createElement('b');b.className='ro-dock-count';b.textContent=cartCount.textContent.trim();cartButton.appendChild(b);const sync=()=>b.textContent=cartCount.textContent.trim()||'۰';new MutationObserver(sync).observe(cartCount,{childList:true,subtree:true,characterData:true});}}
@@ -34,8 +34,8 @@ ready(()=>{
  }
  // Favorites and recently viewed are private to this browser and never sent to the server.
  const FAV='ramOnlineFavoritesV1',REC='ramOnlineRecentlyViewedV1';
- const detail=document.getElementById('productDetail');
- const getDetail=()=>{if(!detail||detail.classList.contains('hidden'))return null;const title=detail.querySelector('h2,.detail-info h2,.product-title');const image=detail.querySelector('.detail-main-image');const price=detail.querySelector('.detail-price');const name=(title?.textContent||'').trim();if(!name)return null;return {id:detail.dataset.productId||name,name,image:image?.currentSrc||image?.src||'',price:(price?.textContent||'').trim(),url:location.href}};
+ const detail=document.getElementById('productDetail');let lastProductKey='';
+ const getDetail=()=>{if(!detail||detail.classList.contains('hidden'))return null;const title=detail.querySelector('.detail-info h2');const image=detail.querySelector('.detail-main-image');const price=detail.querySelector('.detail-price');const name=(title?.textContent||'').trim();if(!name)return null;const code=detail.querySelector('.detail-code b')?.textContent?.trim()||name;return {id:code,name,image:image?.currentSrc||image?.src||'',price:(price?.textContent||'').trim(),url:location.href}};
  const addRecent=item=>{let rows=safeRead(REC,[]).filter(x=>x.id!==item.id);rows.unshift(item);safeWrite(REC,rows.slice(0,8));renderPersonalLists()};
  const renderPersonalLists=()=>{
   const section=document.getElementById('roPersonalLists');if(!section)return;
@@ -44,11 +44,12 @@ ready(()=>{
   section.innerHTML='<div class="ro-personal-block"><h3>♥ علاقه‌مندی‌های من</h3><div class="ro-mini-grid">'+render(favorites,'هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.')+'</div></div><div class="ro-personal-block"><h3>◷ آخرین بازدیدها</h3><div class="ro-mini-grid">'+render(recent,'هنوز محصولی را مشاهده نکرده‌اید.')+'</div></div>';
  };
  if(detail){
-  const update=()=>{const item=getDetail();if(!item)return;addRecent(item);const actions=detail.querySelector('.detail-actions');if(actions&&!actions.querySelector('.ro-favorite-toggle')){const b=document.createElement('button');b.type='button';b.className='btn light ro-favorite-toggle';b.textContent='♡ افزودن به علاقه‌مندی‌ها';actions.appendChild(b);const sync=()=>{const fav=safeRead(FAV,[]).some(x=>x.id===item.id);b.textContent=fav?'♥ حذف از علاقه‌مندی‌ها':'♡ افزودن به علاقه‌مندی‌ها';b.setAttribute('aria-pressed',String(fav))};b.addEventListener('click',()=>{let arr=safeRead(FAV,[]);arr=arr.some(x=>x.id===item.id)?arr.filter(x=>x.id!==item.id):[item,...arr].slice(0,30);safeWrite(FAV,arr);sync();renderPersonalLists()});sync();}};
+  const update=()=>{const item=getDetail();if(!item)return;const actions=detail.querySelector('.detail-actions');if(item.id!==lastProductKey){lastProductKey=item.id;addRecent(item)}
+  if(actions&&!actions.querySelector('.ro-favorite-toggle')){const b=document.createElement('button');b.type='button';b.className='btn light ro-favorite-toggle';b.textContent='♡ افزودن به علاقه‌مندی‌ها';actions.appendChild(b);const sync=()=>{const fav=safeRead(FAV,[]).some(x=>x.id===item.id);b.textContent=fav?'♥ حذف از علاقه‌مندی‌ها':'♡ افزودن به علاقه‌مندی‌ها';b.setAttribute('aria-pressed',String(fav))};b.addEventListener('click',()=>{let arr=safeRead(FAV,[]);arr=arr.some(x=>x.id===item.id)?arr.filter(x=>x.id!==item.id):[item,...arr].slice(0,30);safeWrite(FAV,arr);sync();renderPersonalLists()});sync();}};
   new MutationObserver(update).observe(detail,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});update();
  }
  const shop=document.getElementById('shop');
- if(shop&&!document.getElementById('roPersonalLists')){const s=document.createElement('section');s.id='roPersonalLists';s.className='ro-personal-lists';const products=document.getElementById('products');(products||shop).insertAdjacentElement('afterend',s);renderPersonalLists()}
+ if(shop&&!document.getElementById('roPersonalLists')){const s=document.createElement('section');s.id='roPersonalLists';s.className='ro-personal-lists';shop.appendChild(s);renderPersonalLists()}
  // Existing product search remains authoritative; only scroll helper.
  const searchLink=document.querySelector('.ram-mobile-dock [data-focus-search]');searchLink?.addEventListener('click',()=>setTimeout(()=>search?.focus(),150));
  // Keep zoom bound to the detail image only; product-card clicks remain untouched.
