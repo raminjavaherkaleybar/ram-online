@@ -941,6 +941,16 @@ body{font-size:14px;overflow-x:hidden}
   <div class="benefit"><b>✦ خرید آسان</b><span>ثبت سفارش آنلاین</span></div>
   <div class="benefit"><b>✦ ارسال سراسری</b><span>ارسال به سراسر کشور</span></div>
  </section>
+ <section class="ram-editorial-strip" aria-label="راهنمای خرید">
+  <article class="ram-editorial-card"><b>انتخاب زیورآلات خاص</b><span>مدل‌های متنوع را در دسته‌بندی محصولات ببینید و با سلیقه خود انتخاب کنید.</span></article>
+  <article class="ram-editorial-card"><b>خرید آسان و آنلاین</b><span>محصول دلخواه را به سبد خرید اضافه کنید و مراحل ثبت سفارش را دنبال کنید.</span></article>
+  <article class="ram-editorial-card"><b>جزئیات پیش از خرید</b><span>برای مشاهده تصاویر و مشخصات هر کالا وارد صفحه اختصاصی محصول شوید.</span></article>
+ </section>
+ <section class="ram-trust-row" aria-label="امکانات خرید">
+  <div class="ram-trust-item"><i>✧</i><div><b>مشاهده مشخصات کالا</b><small>جزئیات و تصاویر محصول را پیش از خرید بررسی کنید</small></div></div>
+  <div class="ram-trust-item"><i>▣</i><div><b>پیگیری سفارش</b><small>پس از ثبت سفارش، وضعیت آن را از بخش پیگیری بررسی کنید</small></div></div>
+  <div class="ram-trust-item"><i>✉</i><div><b>راه‌های ارتباطی</b><small>اطلاعات تماس فروشگاه در پایین صفحه قرار دارد</small></div></div>
+ </section>
 
  
 
@@ -1367,5 +1377,169 @@ font-size:13px;box-shadow:0 4px 15px #0003;">
 .market-panel::before{content:"";position:absolute;inset:-3px;z-index:0;background-image:url('/assets/ram-market-bg.webp');background-position:center 43%;background-size:cover;background-repeat:no-repeat;filter:blur(.4px);opacity:1;pointer-events:none}
 .market-panel>*{position:relative;z-index:1}
 </style>
+
+<style id="ram-online-visual-refresh">
+/* بازطراحی ظاهری رام آنلاین؛ فقط CSS و بدون تغییر منطق سفارش، مدیریت یا روبیکا */
+:root{
+ --gold:#b18a50;--gold-deep:#896536;--cream:#fbf8f1;
+ --line:#eadfce;--soft:#f5eee3;--dark:#30271f;
+ --lux-shadow:0 12px 32px rgba(65,46,20,.09);
+}
+body{background:linear-gradient(180deg,#fffdf9 0,#fbf8f1 42%,#fffdf9 100%)}
+.top{letter-spacing:.1px;background:linear-gradient(90deg,#282018,#493723,#282018)}
+.header{box-shadow:0 5px 22px rgba(54,39,20,.045);background:rgba(255,253,249,.96)}
+.head{min-height:74px}
+.brand{letter-spacing:-.5px;text-shadow:0 2px 12px rgba(177,138,80,.12)}
+.hero{
+ min-height:390px;border:1px solid rgba(255,255,255,.55);
+ box-shadow:var(--lux-shadow);background-position:center 45%;
+}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(26,19,12,.18),transparent 58%,rgba(177,138,80,.10))}
+.hero-content{position:relative;z-index:1}
+.hero-tag{background:rgba(255,255,255,.10);backdrop-filter:blur(8px)}
+.hero h1{text-shadow:0 3px 20px rgba(0,0,0,.2)}
+.section{padding-top:32px;padding-bottom:32px}
+.section-head{margin-bottom:20px}
+.section-title{font-weight:800;letter-spacing:-.25px}
+.title-line{width:58px;height:4px;background:linear-gradient(90deg,#d9bd8c,#98703b)}
+.categories{scrollbar-width:thin;scrollbar-color:#d6c19d transparent}
+.cat{transition:all .22s ease;border-color:#e9dfd0;box-shadow:0 2px 8px rgba(50,35,15,.025)}
+.cat.active,.cat:hover{background:linear-gradient(135deg,#463725,#282018);box-shadow:0 5px 14px rgba(48,39,31,.14)}
+.grid{gap:19px}
+.product{border-radius:20px;border-color:#eee5d8;box-shadow:0 4px 16px rgba(58,42,19,.035)}
+.product:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(58,42,19,.12)}
+.product-image{background:linear-gradient(145deg,#f8f4ed,#eee5d8)}
+.product-image img{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.product-body{padding:15px}
+.product h3{line-height:1.9;font-weight:700}
+.price,.detail-price{color:var(--gold-deep)}
+.product-body .btn{border-radius:12px}
+.btn{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.btn:not(:disabled):active{transform:scale(.98)}
+.benefits{gap:15px}
+.benefit{border-radius:18px;padding:20px 14px;box-shadow:0 5px 18px rgba(58,42,19,.035);transition:transform .2s ease,box-shadow .2s ease}
+.benefit:hover{transform:translateY(-3px);box-shadow:var(--lux-shadow)}
+.panel,.product-detail{border-color:#eee3d3;box-shadow:0 8px 26px rgba(58,42,19,.055)}
+.product-detail{border-radius:22px;padding:20px}
+.detail-main-image{background:linear-gradient(145deg,#faf7f1,#f0e8dc);border:1px solid #eee4d6}
+.detail-thumb{transition:border-color .2s,transform .2s}
+.detail-thumb:hover{transform:translateY(-2px)}
+.catalog-tools input,.catalog-tools select,.field input,.field select,.field textarea{border-color:#e7dccb;background:#fffefa;transition:border-color .2s,box-shadow .2s}
+.catalog-tools input:focus,.catalog-tools select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(177,138,80,.13)}
+.faq-list details{border:1px solid #eee3d3;border-radius:14px;background:#fffefa;padding:13px 16px;margin:9px 0;box-shadow:0 3px 12px rgba(58,42,19,.025)}
+.faq-list summary{font-weight:700;cursor:pointer;line-height:1.9}
+.faq-list details[open]{border-color:#d8c29e;background:#fffdf8}
+.faq-list details p{line-height:2.1;color:#716657;font-size:13px}
+.store-intro{max-width:980px;margin:10px auto 0!important;padding:26px 22px!important;border:1px solid #eee3d3;border-radius:20px;background:linear-gradient(135deg,#fffefa,#f7f0e5);color:#675b4b}
+.store-intro h2{font-size:16px!important;color:#76572f}
+.store-intro p{font-size:12px!important;line-height:2.2}
+.footer{background:radial-gradient(ellipse at 50% 0,#59452d 0,#30271f 62%);border-top:3px solid #b18a50}
+.footer-brand{letter-spacing:.2px}
+.modalbox{border:1px solid #e8dcc9;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.badge{border:1px solid #e8dcc9}
+:focus-visible{scroll-margin:100px}
+@media(max-width:850px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .hero{min-height:340px}
+}
+@media(max-width:600px){
+ .head{min-height:66px;gap:8px}
+ .brand{font-size:22px}
+ .head-actions{gap:6px}
+ .hero{min-height:315px;margin-top:14px;border-radius:20px;padding:22px}
+ .hero p{font-size:13px}
+ .section{padding-top:25px;padding-bottom:25px}
+ .section-title{font-size:18px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .product{border-radius:15px}
+ .product-image{height:clamp(145px,47vw,205px)}
+ .product-body{padding:10px}
+ .product h3{font-size:12px;line-height:1.8}
+ .price{font-size:13px}
+ .stock{font-size:10px}
+ .product-body .btn{font-size:11px;padding:9px 6px}
+ .benefits{grid-template-columns:1fr;gap:9px}
+ .benefit{display:flex;align-items:center;justify-content:space-between;text-align:right;padding:13px 15px}
+ .benefit b{margin:0}
+ .product-detail{padding:12px;gap:12px;border-radius:17px}
+ .detail-main-image{height:270px}
+ .detail-info h2{font-size:18px}
+ .catalog-tools{grid-template-columns:minmax(0,1fr) 125px;gap:7px}
+ .faq-list details{padding:11px 13px}
+ .store-intro{width:92%;border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+
+
+<!-- افزوده‌های تجربه کاربری و ظاهر فروشگاه -->
+<nav class="ram-mobile-dock" aria-label="دسترسی سریع">
+ <a href="/" aria-label="خانه"><span>⌂</span><small>خانه</small></a>
+ <a href="#shop" aria-label="محصولات"><span>✧</span><small>محصولات</small></a>
+ <a href="#shop" data-focus-search="true" aria-label="جستجو"><span>⌕</span><small>جستجو</small></a>
+ <button type="button" id="ramDockCart" aria-label="سبد خرید"><span>♧</span><small>سبد خرید</small></button>
+ <button type="button" id="ramDockAccount" aria-label="حساب کاربری"><span>♙</span><small>حساب من</small></button>
+</nav>
+<div class="ram-image-viewer" id="ramImageViewer" role="dialog" aria-modal="true" aria-label="نمایش بزرگ تصویر" hidden>
+ <button type="button" id="ramImageViewerClose" aria-label="بستن تصویر">×</button>
+ <img id="ramImageViewerImage" alt="نمای بزرگ محصول">
+</div>
+<style id="ram-online-seven-upgrades">
+.ram-mobile-dock{display:none}
+.ram-image-viewer[hidden]{display:none}
+.ram-image-viewer{position:fixed;inset:0;z-index:10020;background:rgba(20,15,10,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+.ram-image-viewer img{max-width:min(94vw,900px);max-height:86vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 70px #0008}
+.ram-image-viewer button{position:absolute;top:18px;left:18px;width:44px;height:44px;border:1px solid #ffffff55;border-radius:50%;background:#fff;color:#30271f;font-size:30px;line-height:1}
+.ram-editorial-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 8px}
+.ram-editorial-card{position:relative;overflow:hidden;min-height:112px;padding:18px;border:1px solid #e9ddc9;border-radius:18px;background:linear-gradient(135deg,#fffefa,#f1e6d4);color:#493722;box-shadow:0 7px 22px #47351d0b}
+.ram-editorial-card b{display:block;font-size:14px;margin-bottom:5px}
+.ram-editorial-card span{font-size:11px;line-height:1.9;color:#78664e}
+.ram-editorial-card:after{content:"✧";position:absolute;left:15px;bottom:-17px;font-size:76px;color:#b18a501c}
+.ram-trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.ram-trust-item{display:flex;align-items:center;gap:11px;padding:15px;border-radius:15px;background:#fff;border:1px solid #eee3d3}
+.ram-trust-item i{font-style:normal;display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#f4ead9;color:#8b693b;font-size:19px}
+.ram-trust-item b{display:block;font-size:12px}
+.ram-trust-item small{display:block;color:#887d70;font-size:10px;line-height:1.8}
+.product-image img,.detail-main-image{cursor:zoom-in}
+.product,.ram-editorial-card,.ram-trust-item{transition:transform .22s ease,box-shadow .22s ease}
+.ram-editorial-card:hover,.ram-trust-item:hover{transform:translateY(-3px);box-shadow:0 12px 28px #47351d12}
+@media(max-width:600px){
+ body{padding-bottom:76px}
+ .ram-mobile-dock{position:fixed;display:flex;align-items:center;justify-content:space-around;gap:2px;bottom:0;left:0;right:0;z-index:9998;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(255,253,249,.97);border-top:1px solid #e9ddca;box-shadow:0 -6px 24px #392a1714;backdrop-filter:blur(14px)}
+ .ram-mobile-dock a,.ram-mobile-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;flex:1;text-decoration:none;color:#665137;background:none;border:0;padding:2px;font:inherit}
+ .ram-mobile-dock span{font-size:21px;line-height:1.2}
+ .ram-mobile-dock small{font-size:9px;white-space:nowrap}
+ .ram-editorial-strip{grid-template-columns:1fr;gap:8px}
+ .ram-editorial-card{min-height:82px;padding:13px 15px}
+ .ram-trust-row{grid-template-columns:1fr;gap:8px}
+ .ram-trust-item{padding:11px}
+}
+@media(min-width:601px) and (max-width:850px){.ram-editorial-strip,.ram-trust-row{gap:9px}.ram-editorial-card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.ram-editorial-card,.ram-trust-item{transition:none}}
+</style>
+<script id="ram-online-seven-upgrades-js">
+(function(){
+ const byId=id=>document.getElementById(id);
+ const cart=byId('ramDockCart'),account=byId('ramDockAccount');
+ if(cart)cart.addEventListener('click',()=>byId('cartOpen')?.click());
+ if(account)account.addEventListener('click',()=>byId('customerAccountOpen')?.click());
+ document.querySelectorAll('[data-focus-search]').forEach(a=>a.addEventListener('click',()=>{
+   setTimeout(()=>byId('productSearch')?.focus(),120);
+ }));
+ const viewer=byId('ramImageViewer'),viewerImg=byId('ramImageViewerImage');
+ function showImage(src,alt){if(!src)return;viewerImg.src=src;viewerImg.alt=alt||'تصویر محصول';viewer.hidden=false;document.body.style.overflow='hidden'}
+ function closeImage(){viewer.hidden=true;viewerImg.removeAttribute('src');document.body.style.overflow=''}
+ document.addEventListener('click',e=>{
+   const img=e.target.closest('.detail-main-image');
+   if(img){e.preventDefault();showImage(img.currentSrc||img.src,img.alt)}
+ });
+ byId('ramImageViewerClose')?.addEventListener('click',closeImage);
+ viewer?.addEventListener('click',e=>{if(e.target===viewer)closeImage()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer&&!viewer.hidden)closeImage()});
+})();
+</script>
+
 </body>
 </html>
