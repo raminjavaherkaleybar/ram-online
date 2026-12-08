@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#30271f"/>
+<rect x="22" y="22" width="468" height="468" rx="96" fill="none" stroke="#d9bd88" stroke-width="8"/>
+<path d="M256 84c-44 66-116 132-116 220a116 116 0 0 0 232 0c0-88-72-154-116-220Z" fill="#f7ead4" stroke="#b18a50" stroke-width="12"/>
+<path d="M256 174c-27 40-70 81-70 135a70 70 0 0 0 140 0c0-54-43-95-70-135Z" fill="#b18a50"/>
+<circle cx="256" cy="292" r="24" fill="#fffaf2"/>
+<text x="256" y="442" text-anchor="middle" font-family="serif" font-size="44" font-weight="bold" fill="#f7ead4">RAMIN</text>
+</svg>
