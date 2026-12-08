@@ -960,25 +960,7 @@ body{font-size:14px;overflow-x:hidden}
 
  
 
- <section class="market-panel" id="marketInfo" aria-label="ساعت و قیمت‌های بازار">
- <div class="market-top">
-  <div class="market-clock">
-   <span aria-hidden="true">◷</span>
-   <div><strong id="marketClock">--:--:--</strong><small id="marketDate">ساعت رسمی تهران</small></div>
-  </div>
-  <button class="market-refresh" id="marketRefresh" type="button">↻ به‌روزرسانی قیمت‌ها</button>
- </div>
- <div class="market-grid">
-  <div class="market-item"><span>دلار آزاد</span><strong id="marketUsd">در حال دریافت…</strong><small>تومان</small></div>
-  <div class="market-item"><span>یورو آزاد</span><strong id="marketEur">در حال دریافت…</strong><small>تومان</small></div>
-  <div class="market-item"><span>طلای ۱۸ عیار (هر گرم)</span><strong id="marketGold">در حال دریافت…</strong><small>تومان</small></div>
-  <div class="market-item"><span>سکه امامی</span><strong id="marketCoin">در حال دریافت…</strong><small>تومان</small></div>
- </div>
- <div class="market-meta">
-  <span id="marketUpdated">زمان آخرین دریافت: —</span>
-  <span id="marketStatus" class="market-status">منبع: نرخ‌آرا · بازار آزاد ایران</span>
- </div>
-</section>
+
 
 
 
@@ -1268,61 +1250,7 @@ font-size:13px;box-shadow:0 4px 15px #0003;">
   });
 })();
 
-/* ساعت تهران و نرخ‌های بازار ایران */
-(function(){
- const api='https://nerkhara.com/api/v1/latest.json';
- const numberFormat=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0});
- const timeFormat=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
- const dateFormat=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',weekday:'long',year:'numeric',month:'long',day:'numeric'});
- const $id=id=>document.getElementById(id);
- function tick(){
-  const now=new Date();
-  $id('marketClock').textContent=timeFormat.format(now);
-  $id('marketDate').textContent=dateFormat.format(now)+' · به وقت تهران';
- }
- function showPrice(id,item){
-  $id(id).textContent=item&&Number.isFinite(Number(item.price))?numberFormat.format(Number(item.price)):'فعلاً در دسترس نیست';
- }
- async function loadMarket(){
-  const status=$id('marketStatus');
-  const button=$id('marketRefresh');
-  button.disabled=true;
-  button.textContent='در حال دریافت…';
-  try{
-   const response=await fetch(api+'?v='+Date.now(),{cache:'no-store'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const payload=await response.json();
-   if(!payload||!Array.isArray(payload.items))throw new Error('ساختار پاسخ معتبر نیست');
-   const byId=Object.fromEntries(payload.items.map(item=>[item.id,item]));
-   const usd=byId.usd,eur=byId.eur,gold=byId['gold-18k'],coin=byId['coin-emami'];
-   showPrice('marketUsd',usd);
-   showPrice('marketEur',eur);
-   showPrice('marketGold',gold);
-   showPrice('marketCoin',coin);
-   const items=[usd,eur,gold,coin].filter(Boolean);
-   const stale=items.some(item=>item.stale);
-   const newest=items.map(item=>item.updated_utc).filter(Boolean).sort().at(-1);
-   $id('marketUpdated').textContent='آخرین دریافت منبع: '+(newest?new Date(newest+'Z').toLocaleString('fa-IR',{timeZone:'Asia/Tehran'}):'نامشخص');
-   status.textContent=stale?'هشدار: یک یا چند قیمت قدیمی است':'منبع: نرخ‌آرا · به‌روزرسانی منبع حدود هر ۱۰ دقیقه';
-   status.classList.toggle('stale',stale);
-  }catch(error){
-   console.error('Market data error:',error);
-   status.textContent='دریافت قیمت‌ها ناموفق بود؛ بعداً دوباره تلاش کنید';
-   status.classList.add('stale');
-   ['marketUsd','marketEur','marketGold','marketCoin'].forEach(id=>{
-    if($id(id).textContent==='در حال دریافت…')$id(id).textContent='فعلاً در دسترس نیست';
-   });
-  }finally{
-   button.disabled=false;
-   button.textContent='↻ به‌روزرسانی قیمت‌ها';
-  }
- }
- tick();
- setInterval(tick,1000);
- $id('marketRefresh').addEventListener('click',loadMarket);
- loadMarket();
- setInterval(loadMarket,60*1000);
-})();
+
 
 </script> 
 
