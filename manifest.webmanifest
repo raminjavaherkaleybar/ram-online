@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "فروشگاه بدلیجات و زیورآلات رام آنلاین",
+  "short_name": "رام آنلاین",
+  "description": "فروشگاه اینترنتی زیورآلات و بدلیجات RAMIN JAVAHER",
+  "lang": "fa-IR",
+  "dir": "rtl",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaf2",
+  "theme_color": "#b18a50",
+  "icons": [
+    {"src": "/assets/ram-online-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
