@@ -6,7 +6,7 @@ ready(()=>{
  const progress=document.createElement('div');progress.id='roScrollProgress';progress.setAttribute('aria-hidden','true');document.body.appendChild(progress);
  const top=document.createElement('button');top.id='roScrollTop';top.type='button';top.setAttribute('aria-label','بازگشت به بالای صفحه');top.textContent='↑';document.body.appendChild(top);
  const dock=document.createElement('nav');dock.id='roMobileDock';dock.setAttribute('aria-label','دسترسی سریع فروشگاه');
- dock.innerHTML='<a href="#home"><span aria-hidden="true">⌂</span><small>خانه</small></a><a href="#categories"><span aria-hidden="true">✦</span><small>دسته‌ها</small></a><a href="#products"><span aria-hidden="true">◇</span><small>محصولات</small></a><button type="button" id="roDockCart"><span aria-hidden="true">🛍</span><small>سبد خرید</small><b id="roDockCartCount">۰</b></button><button type="button" id="roDockAccount"><span aria-hidden="true">♙</span><small>حساب من</small></button>';
+ dock.innerHTML='<a href="#"><span aria-hidden="true">⌂</span><small>خانه</small></a><a href="#categories"><span aria-hidden="true">✦</span><small>دسته‌ها</small></a><a href="#products"><span aria-hidden="true">◇</span><small>محصولات</small></a><button type="button" id="roDockCart"><span aria-hidden="true">🛍</span><small>سبد خرید</small><b id="roDockCartCount">۰</b></button><button type="button" id="roDockAccount"><span aria-hidden="true">♙</span><small>حساب من</small></button>';
  document.body.appendChild(dock);
  const paint=()=>{const root=document.documentElement,max=root.scrollHeight-root.clientHeight;progress.style.width=(max>0?Math.min(100,root.scrollTop/max*100):0)+'%';top.classList.toggle('is-visible',root.scrollTop>420)};
  let ticking=false;addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(()=>{paint();ticking=false});ticking=true}},{passive:true});paint();
@@ -14,7 +14,7 @@ ready(()=>{
  const cartCount=document.getElementById('cartCount'),mirror=document.getElementById('roDockCartCount');
  const syncCart=()=>{if(cartCount&&mirror)mirror.textContent=cartCount.textContent.trim()||'۰'};
  syncCart();if(cartCount)new MutationObserver(syncCart).observe(cartCount,{childList:true,subtree:true,characterData:true});
- document.getElementById('roDockCart').addEventListener('click',()=>document.getElementById('cartBtn')?.click());
+ document.getElementById('roDockCart').addEventListener('click',()=>document.getElementById('cartOpen')?.click());
  document.getElementById('roDockAccount').addEventListener('click',()=>document.getElementById('customerAccountOpen')?.click());
  const active=()=>{const hash=location.hash||'#home';dock.querySelectorAll('a').forEach(a=>a.classList.toggle('is-active',a.getAttribute('href')===hash))};
  addEventListener('hashchange',active);active();
