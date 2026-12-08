@@ -897,6 +897,11 @@ body{font-size:14px;overflow-x:hidden}
 </script>
 
 <link rel="stylesheet" href="/assets/ram-online-experience.css?v=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#b18a50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="/assets/ram-online-app-icon.svg" type="image/svg+xml">
 </head>
 <body>
 
@@ -1543,5 +1548,10 @@ body{background:linear-gradient(180deg,#fffdf9 0,#fbf8f1 42%,#fffdf9 100%)}
 </script>
 
 <script src="/assets/ram-online-experience.js?v=1" defer></script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}),{once:true});
+}
+</script>
 </body>
 </html>
