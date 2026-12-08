@@ -1463,5 +1463,72 @@ body{background:linear-gradient(180deg,#fffdf9 0,#fbf8f1 42%,#fffdf9 100%)}
 }
 </style>
 
-</body>
+
+<!-- افزوده‌های تجربه کاربری و ظاهر فروشگاه -->
+<nav class="ram-mobile-dock" aria-label="دسترسی سریع">
+ <a href="/" aria-label="خانه"><span>⌂</span><small>خانه</small></a>
+ <a href="#shop" aria-label="محصولات"><span>✧</span><small>محصولات</small></a>
+ <a href="#shop" data-focus-search="true" aria-label="جستجو"><span>⌕</span><small>جستجو</small></a>
+ <button type="button" id="ramDockCart" aria-label="سبد خرید"><span>♧</span><small>سبد خرید</small></button>
+ <button type="button" id="ramDockAccount" aria-label="حساب کاربری"><span>♙</span><small>حساب من</small></button>
+</nav>
+<div class="ram-image-viewer" id="ramImageViewer" role="dialog" aria-modal="true" aria-label="نمایش بزرگ تصویر" hidden>
+ <button type="button" id="ramImageViewerClose" aria-label="بستن تصویر">×</button>
+ <img id="ramImageViewerImage" alt="نمای بزرگ محصول">
+</div>
+<style id="ram-online-seven-upgrades">
+.ram-mobile-dock{display:none}
+.ram-image-viewer[hidden]{display:none}
+.ram-image-viewer{position:fixed;inset:0;z-index:10020;background:rgba(20,15,10,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+.ram-image-viewer img{max-width:min(94vw,900px);max-height:86vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 70px #0008}
+.ram-image-viewer button{position:absolute;top:18px;left:18px;width:44px;height:44px;border:1px solid #ffffff55;border-radius:50%;background:#fff;color:#30271f;font-size:30px;line-height:1}
+.ram-editorial-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 8px}
+.ram-editorial-card{position:relative;overflow:hidden;min-height:112px;padding:18px;border:1px solid #e9ddc9;border-radius:18px;background:linear-gradient(135deg,#fffefa,#f1e6d4);color:#493722;box-shadow:0 7px 22px #47351d0b}
+.ram-editorial-card b{display:block;font-size:14px;margin-bottom:5px}
+.ram-editorial-card span{font-size:11px;line-height:1.9;color:#78664e}
+.ram-editorial-card:after{content:"✧";position:absolute;left:15px;bottom:-17px;font-size:76px;color:#b18a501c}
+.ram-trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.ram-trust-item{display:flex;align-items:center;gap:11px;padding:15px;border-radius:15px;background:#fff;border:1px solid #eee3d3}
+.ram-trust-item i{font-style:normal;display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#f4ead9;color:#8b693b;font-size:19px}
+.ram-trust-item b{display:block;font-size:12px}
+.ram-trust-item small{display:block;color:#887d70;font-size:10px;line-height:1.8}
+.product-image img,.detail-main-image{cursor:zoom-in}
+.product,.ram-editorial-card,.ram-trust-item{transition:transform .22s ease,box-shadow .22s ease}
+.ram-editorial-card:hover,.ram-trust-item:hover{transform:translateY(-3px);box-shadow:0 12px 28px #47351d12}
+@media(max-width:600px){
+ body{padding-bottom:76px}
+ .ram-mobile-dock{position:fixed;display:flex;align-items:center;justify-content:space-around;gap:2px;bottom:0;left:0;right:0;z-index:9998;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(255,253,249,.97);border-top:1px solid #e9ddca;box-shadow:0 -6px 24px #392a1714;backdrop-filter:blur(14px)}
+ .ram-mobile-dock a,.ram-mobile-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;flex:1;text-decoration:none;color:#665137;background:none;border:0;padding:2px;font:inherit}
+ .ram-mobile-dock span{font-size:21px;line-height:1.2}
+ .ram-mobile-dock small{font-size:9px;white-space:nowrap}
+ .ram-editorial-strip{grid-template-columns:1fr;gap:8px}
+ .ram-editorial-card{min-height:82px;padding:13px 15px}
+ .ram-trust-row{grid-template-columns:1fr;gap:8px}
+ .ram-trust-item{padding:11px}
+}
+@media(min-width:601px) and (max-width:850px){.ram-editorial-strip,.ram-trust-row{gap:9px}.ram-editorial-card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.ram-editorial-card,.ram-trust-item{transition:none}}
+</style>
+<script id="ram-online-seven-upgrades-js">
+(function(){
+ const byId=id=>document.getElementById(id);
+ const cart=byId('ramDockCart'),account=byId('ramDockAccount');
+ if(cart)cart.addEventListener('click',()=>byId('cartOpen')?.click());
+ if(account)account.addEventListener('click',()=>byId('customerAccountOpen')?.click());
+ document.querySelectorAll('[data-focus-search]').forEach(a=>a.addEventListener('click',()=>{
+   setTimeout(()=>byId('productSearch')?.focus(),120);
+ }));
+ const viewer=byId('ramImageViewer'),viewerImg=byId('ramImageViewerImage');
+ function showImage(src,alt){if(!src)return;viewerImg.src=src;viewerImg.alt=alt||'تصویر محصول';viewer.hidden=false;document.body.style.overflow='hidden'}
+ function closeImage(){viewer.hidden=true;viewerImg.removeAttribute('src');document.body.style.overflow=''}
+ document.addEventListener('click',e=>{
+   const img=e.target.closest('.detail-main-image,.product-image img');
+   if(img){e.preventDefault();showImage(img.currentSrc||img.src,img.alt)}
+ });
+ byId('ramImageViewerClose')?.addEventListener('click',closeImage);
+ viewer?.addEventListener('click',e=>{if(e.target===viewer)closeImage()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer&&!viewer.hidden)closeImage()});
+})();
+</script>
+\n</body>
 </html>
