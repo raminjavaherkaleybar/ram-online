@@ -1532,7 +1532,7 @@ body{background:linear-gradient(180deg,#fffdf9 0,#fbf8f1 42%,#fffdf9 100%)}
  function showImage(src,alt){if(!src)return;viewerImg.src=src;viewerImg.alt=alt||'تصویر محصول';viewer.hidden=false;document.body.style.overflow='hidden'}
  function closeImage(){viewer.hidden=true;viewerImg.removeAttribute('src');document.body.style.overflow=''}
  document.addEventListener('click',e=>{
-   const img=e.target.closest('.detail-main-image,.product-image img');
+   const img=e.target.closest('.detail-main-image');
    if(img){e.preventDefault();showImage(img.currentSrc||img.src,img.alt)}
  });
  byId('ramImageViewerClose')?.addEventListener('click',closeImage);
@@ -1540,5 +1540,6 @@ body{background:linear-gradient(180deg,#fffdf9 0,#fbf8f1 42%,#fffdf9 100%)}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer&&!viewer.hidden)closeImage()});
 })();
 </script>
-\n</body>
+
+</body>
 </html>
