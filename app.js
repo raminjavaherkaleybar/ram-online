@@ -284,20 +284,28 @@ async function loadProducts(){
  $('productCount').textContent='در حال دریافت محصولات...';
  $('products').innerHTML='<div class="empty">در حال دریافت محصولات...</div>';
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),12000);
+ let timeout;
  try{
-  const {data,error}=await db.from('catalog_products').select('*')
+  const request=db.from('catalog_products').select('*')
    .order('created_at',{ascending:false}).abortSignal(controller.signal);
+  const deadline=new Promise((_,reject)=>{
+   timeout=setTimeout(()=>{
+    controller.abort();
+    reject(new Error('مهلت دریافت محصولات تمام شد؛ درخواست پایگاه داده بیش از ۱۰ ثانیه پاسخ نداد.'));
+   },10000);
+  });
+  const {data,error}=await Promise.race([request,deadline]);
   if(error)throw error;
   products=data||[];
   renderProducts();
   renderDiscoverySections();
+  $('productCount').textContent=products.length+' محصول';
  }catch(error){
   console.error('بارگذاری محصولات:',error);
   $('productCount').textContent='دریافت محصولات ناموفق بود';
-  $('products').innerHTML='<div class="empty">دریافت محصولات انجام نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره بارگذاری کنید.</div>';
+  $('products').innerHTML='<div class="empty">خطا در دریافت محصولات: '+esc(errText(error))+'</div>';
  }finally{
-  clearTimeout(timeout);
+  if(timeout)clearTimeout(timeout);
  }
 }
 
