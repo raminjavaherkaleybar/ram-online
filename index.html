@@ -996,15 +996,14 @@ body{font-size:14px;overflow-x:hidden}
 
  <section class="section" id="trackingSection">
   <div class="section-head"><div><h2 class="section-title">پیگیری سفارش</h2><div class="title-line"></div></div></div>
-  <p class="muted small">شماره سفارش و شماره موبایلی را وارد کنید که هنگام ثبت سفارش استفاده کرده‌اید.</p>
+  <p class="muted small">برای حفظ حریم خصوصی، کد محرمانه پیگیری ۳۶ کاراکتری را که پس از ثبت سفارش دریافت کرده‌اید وارد کنید. سفارش‌های قبلی نیز پس از ورود به حساب مشتری، کد پیگیری خود را در بخش «سفارش‌های من» دارند.</p>
   <div class="panel">
    <form id="trackingForm">
-    <div class="row">
-     <label class="field">شماره سفارش<input id="trackOrderId" inputmode="numeric" required placeholder="مثلاً ۱۲۳"></label>
-     <label class="field">شماره موبایل<input id="trackMobile" inputmode="tel" required maxlength="11" placeholder="09xxxxxxxxx"></label>
-    </div>
+    <label class="field">کد محرمانه پیگیری سفارش
+     <input id="trackToken" type="text" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="36" minlength="36" pattern="[0-9a-fA-F-]{36}" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    </label>
     <button class="btn" type="submit" id="trackBtn">نمایش وضعیت سفارش</button>
-    <div id="trackingResult"></div>
+    <div id="trackingResult" aria-live="polite"></div>
    </form>
   </div>
  </section>
