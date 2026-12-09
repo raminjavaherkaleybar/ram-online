@@ -43,9 +43,7 @@ for (const p of products) {
   const rawDesc = clean(p.description);
   const desc = clean((rawDesc ? rawDesc + "؛ " : "") + "خرید " + name + " از فروشگاه بدلیجات و زیورآلات رام آنلاین؛ مشاهده تصاویر، قیمت و موجودی.").slice(0, 160);
   const img = clean(p.image_url);
-  const deliveredImg = img && img.startsWith("https://pbexlgscthtasixhtljd.supabase.co/storage/v1/object/public/product-images/")
-    ? "https://wsrv.nl/?url=" + encodeURIComponent(img) + "&maxage=1y"
-    : img;
+  const deliveredImg = img;
   const canonical = root + "/products/" + encodeURIComponent(id) + "/";
   const currentPrice = Number(p.discount_price) > 0 ? Number(p.discount_price) : Number(p.sale_price);
   const offer = Number.isFinite(currentPrice) && currentPrice > 0
