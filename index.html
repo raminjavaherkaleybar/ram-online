@@ -123,8 +123,34 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="/app.js" defer></script>
+<script>
+/* Load the Supabase SDK with a fallback CDN, then start the storefront only after the DOM is ready. */
+window.addEventListener('DOMContentLoaded', function () {
+  function loadScript(url) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = url;
+      script.onload = resolve;
+      script.onerror = function () { script.remove(); reject(new Error('SDK CDN unavailable: ' + url)); };
+      document.head.appendChild(script);
+    });
+  }
+  loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+    .catch(function () {
+      return loadScript('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js');
+    })
+    .then(function () {
+      return loadScript('/app.js');
+    })
+    .catch(function (error) {
+      console.error('راه‌اندازی فروشگاه انجام نشد:', error);
+      var products = document.getElementById('products');
+      if (products) products.innerHTML = '<div class="empty">ارتباط اولیه فروشگاه برقرار نشد. لطفاً اتصال اینترنت را بررسی و صفحه را دوباره باز کنید.</div>';
+      var count = document.getElementById('productCount');
+      if (count) count.textContent = 'اتصال فروشگاه برقرار نشد';
+    });
+});
+</script>
 <style>
 :root{
  --gold:#b18a50;--dark:#30271f;--cream:#fbf8f1;
