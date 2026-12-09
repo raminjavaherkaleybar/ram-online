@@ -123,60 +123,8 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<script>
-/* Load the Supabase SDK with bounded timeouts so a blocked CDN cannot leave the shop hanging forever. */
-window.addEventListener('DOMContentLoaded', function () {
-  function loadScript(url, timeoutMs) {
-    return new Promise(function (resolve, reject) {
-      var script = document.createElement('script');
-      var settled = false;
-      var timer = setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        script.remove();
-        reject(new Error('Script load timed out after ' + timeoutMs + 'ms: ' + url));
-      }, timeoutMs);
-      function finish(error) {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (error) {
-          script.remove();
-          reject(error);
-        } else {
-          resolve();
-        }
-      }
-      script.src = url;
-      script.async = true;
-      script.onload = function () {
-        if (url.indexOf('supabase-js') !== -1 && (!window.supabase || typeof window.supabase.createClient !== 'function')) {
-          finish(new Error('Supabase SDK loaded without its browser API: ' + url));
-          return;
-        }
-        finish();
-      };
-      script.onerror = function () { finish(new Error('Script CDN unavailable: ' + url)); };
-      document.head.appendChild(script);
-    });
-  }
-  loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 6000)
-    .catch(function (firstError) {
-      console.warn('CDN اصلی در دسترس نبود؛ تلاش با مسیر جایگزین:', firstError);
-      return loadScript('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js', 6000);
-    })
-    .then(function () {
-      return loadScript('/app.js', 8000);
-    })
-    .catch(function (error) {
-      console.error('راه‌اندازی فروشگاه انجام نشد:', error);
-      var products = document.getElementById('products');
-      if (products) products.innerHTML = '<div class="empty">ارتباط اولیه فروشگاه برقرار نشد. لطفاً چند لحظه بعد دوباره تلاش کنید.</div>';
-      var count = document.getElementById('productCount');
-      if (count) count.textContent = 'اتصال فروشگاه برقرار نشد';
-    });
-});
-</script>
+<script defer src="/assets/vendor/supabase.js?v=2.89.0"></script>
+<script defer src="/app.js?v=20261209"></script>
 <style>
 :root{
  --gold:#b18a50;--dark:#30271f;--cream:#fbf8f1;
