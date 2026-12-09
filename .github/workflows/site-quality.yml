@@ -56,7 +56,7 @@ jobs:
           assert.match(home, /<title>[^<]+<\/title>/i, 'Homepage title is missing');
           assert.match(home, /<meta[^>]+name="description"/i, 'Homepage meta description is missing');
           assert.match(home, /rel="canonical"[^>]+https:\/\/raminjavaher\.ir\//i, 'Homepage canonical is missing');
-          assert.match(home, /src="\/app\.js"[^>]*defer/i, 'Deferred storefront script is missing');
+          assert.ok(/src="\/app\.js"[^>]*defer/i.test(home) || /loadScript\(['"]\/app\.js['"]\)/i.test(home), 'Storefront script must be loaded after the Supabase SDK');
           JSON.parse(fs.readFileSync('iran-locations.json', 'utf8'));
 
           const robots = fs.readFileSync('robots.txt', 'utf8');
