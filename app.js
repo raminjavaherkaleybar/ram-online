@@ -4,6 +4,17 @@ const SUPABASE_URL='https://pbexlgscthtasixhtljd.supabase.co';
 const SUPABASE_KEY='sb_publishable_m3bQ0jW52reNcEBzgVLjeQ_aU7p4jnT';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+// Route public Supabase product images through the cached image CDN.
+// Keep the original Storage URL in the database; only transform delivery URLs.
+function imageDeliveryUrl(value){
+ if(!value)return '';
+ try{
+  const u=new URL(String(value),location.href);
+  if(u.protocol!=='https:'||u.hostname!=='pbexlgscthtasixhtljd.supabase.co'||!u.pathname.startsWith('/storage/v1/object/public/product-images/'))return String(value);
+  return 'https://wsrv.nl/?url='+encodeURIComponent(u.href)+'&maxage=1y';
+ }catch(_){return String(value)}
+}
+
 
 let categories=[],products=[],adminProducts=[],cart=[],adminOrders=[];
 let currentFilter='all',isAdmin=false;
@@ -300,7 +311,7 @@ function renderDiscoverySections(){
   explore.innerHTML='<a href="#shop" data-explore-category="all">همه محصولات</a>'+categories.map(c=>'<a href="#shop" data-explore-category="'+esc(c.id)+'">'+esc(c.name)+'</a>').join('');
   explore.querySelectorAll('[data-explore-category]').forEach(link=>link.addEventListener('click',()=>{currentFilter=link.dataset.exploreCategory;$('categories').querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.filter===currentFilter));productSearch='';$('productSearch').value='';renderProducts();}));
  }
- const card=p=>{const off=Number(p.discount_price)>0&&Number(p.sale_price)>Number(p.discount_price);return '<article class="discovery-card"><button type="button" onclick="openProduct('+Number(p.id)+')">'+(p.image_url?'<img loading="lazy" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'')+'<div class="discovery-card-body">'+(off?'<span class="discovery-tag">پیشنهاد ویژه</span>':'')+'<h3>'+esc(p.name)+'</h3><div class="discovery-price">'+money(productPrice(p))+(off?'<span class="discovery-old">'+money(p.sale_price)+'</span>':'')+'</div></div></button></article>';};
+ const card=p=>{const off=Number(p.discount_price)>0&&Number(p.sale_price)>Number(p.discount_price);return '<article class="discovery-card"><button type="button" onclick="openProduct('+Number(p.id)+')">'+(p.image_url?'<img loading="lazy" decoding="async" src="'+esc(imageDeliveryUrl(p.image_url))+'" data-original-src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" onerror="if(!this.dataset.fallbackTried){this.dataset.fallbackTried=\'1\';this.src=this.dataset.originalSrc}else{this.style.display=\'none\'}">':'')+'<div class="discovery-card-body">'+(off?'<span class="discovery-tag">پیشنهاد ویژه</span>':'')+'<h3>'+esc(p.name)+'</h3><div class="discovery-price">'+money(productPrice(p))+(off?'<span class="discovery-old">'+money(p.sale_price)+'</span>':'')+'</div></div></button></article>';};
  if(arrivals){const rows=products.slice().sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0)).slice(0,8);arrivals.innerHTML=rows.length?rows.map(card).join(''):'<p class="empty">هنوز محصولی برای نمایش ثبت نشده است.</p>';}
  if(offers){const rows=products.filter(p=>Number(p.discount_price)>0&&Number(p.sale_price)>Number(p.discount_price)).slice(0,8);offers.innerHTML=rows.length?rows.map(card).join(''):'<p class="empty">در حال حاضر محصول تخفیف‌دار فعالی وجود ندارد.</p>';}
 }
@@ -326,7 +337,7 @@ function renderProducts(){
  $('products').innerHTML=list.length?list.map(p=>{
   const stock=Number(p.stock||0);
   return `<article class="product">
-   <a class="product-image" href="/products/${Number(p.id)}/" aria-label="مشاهده ${esc(p.name)}" onclick="event.preventDefault();openProduct(${Number(p.id)})"><img src="${esc(p.image_url||'')}" width="800" height="800" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></a>
+   <a class="product-image" href="/products/${Number(p.id)}/" aria-label="مشاهده ${esc(p.name)}" onclick="event.preventDefault();openProduct(${Number(p.id)})"><img src="${esc(imageDeliveryUrl(p.image_url||''))}" data-original-src="${esc(p.image_url||'')}" width="800" height="800" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="if(!this.dataset.fallbackTried){this.dataset.fallbackTried='1';this.src=this.dataset.originalSrc}else{this.style.display='none'}"></a>
    <div class="product-body">
     <h3>${esc(p.name)}</h3>
     <div class="price">${money(productPrice(p))}${Number(p.discount_price)>0?` <span class="old">${money(p.sale_price)}</span>`:''}</div>
@@ -345,9 +356,9 @@ function productGallery(p){
  let extra=[];
  try{extra=Array.isArray(raw)?raw:(typeof raw==='string'?(raw.trim().startsWith('[')?JSON.parse(raw):raw.split(/[,\n]/)):[])}catch(e){extra=[]}
  const urls=[p.image_url,...extra].map(x=>typeof x==='string'?x:(x?.url||x?.image_url||'')).filter(Boolean);
- return [...new Set(urls)];
+ return [...new Set(urls)].map(imageDeliveryUrl);
 }
-const HOME_SEO={title:document.title,description:document.querySelector('meta[name="description"]')?.content||'فروشگاه رام تک؛ خرید اینترنتی بدلیجات و زیورآلات زنانه.',canonical:'https://raminjavaher.ir/'};
+const HOME_SEO={title:document.title,description:document.querySelector('meta[name="description"]')?.content||'فروشگاه رام آنلاین؛ خرید اینترنتی بدلیجات و زیورآلات زنانه.',canonical:'https://raminjavaher.ir/'};
 function setMeta(selector,attribute,value){
  let el=document.querySelector(selector);
  if(!el){
@@ -360,11 +371,11 @@ function setMeta(selector,attribute,value){
 }
 function setProductSEO(p){
  let description=String(p.description||p.details||p.short_description||'').replace(/\s+/g,' ').trim();
- if(description.length<70)description=(description+' خرید '+String(p.name||'این محصول')+' از فروشگاه رام تک؛ مشاهده تصاویر، قیمت و ثبت سفارش اینترنتی.').trim();
+ if(description.length<70)description=(description+' خرید '+String(p.name||'این محصول')+' از فروشگاه رام آنلاین؛ مشاهده تصاویر، قیمت و ثبت سفارش اینترنتی.').trim();
  description=description.slice(0,160);
  const url='https://raminjavaher.ir/?product='+encodeURIComponent(String(p.id));
  const images=productGallery(p),image=images[0]||'';
- document.title=p.name+' | خرید از رام تک';
+ document.title=p.name+' | خرید از رام آنلاین';
  setMeta('meta[name="description"]','content',description);
  const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=url;
  setMeta('meta[property="og:type"]','content','product');
@@ -384,11 +395,11 @@ function resetHomeSEO(){
  setMeta('meta[name="description"]','content',HOME_SEO.description);
  const canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=HOME_SEO.canonical;
  setMeta('meta[property="og:type"]','content','website');
- setMeta('meta[property="og:title"]','content','فروشگاه بدلیجات و زیورآلات رام تک | خرید زیورآلات زنانه');
- setMeta('meta[property="og:description"]','content','فروشگاه بدلیجات و زیورآلات رام تک؛ خرید آنلاین گوشواره، انگشتر، دستبند و گردنبند زنانه. مشاهده مدل‌ها و ثبت سفارش اینترنتی.');
+ setMeta('meta[property="og:title"]','content','فروشگاه بدلیجات و زیورآلات رام آنلاین | خرید زیورآلات زنانه');
+ setMeta('meta[property="og:description"]','content','فروشگاه بدلیجات و زیورآلات رام آنلاین؛ خرید آنلاین گوشواره، انگشتر، دستبند و گردنبند زنانه. مشاهده مدل‌ها و ثبت سفارش اینترنتی.');
  setMeta('meta[property="og:url"]','content',HOME_SEO.canonical);
- setMeta('meta[name="twitter:title"]','content','فروشگاه بدلیجات و زیورآلات رام تک | RAM TAK');
- setMeta('meta[name="twitter:description"]','content','خرید آنلاین بدلیجات و زیورآلات زنانه از فروشگاه بدلیجات و زیورآلات رام تک؛ RAM TAK.');
+ setMeta('meta[name="twitter:title"]','content','فروشگاه بدلیجات و زیورآلات رام آنلاین | RAM ONLINE');
+ setMeta('meta[name="twitter:description"]','content','خرید آنلاین بدلیجات و زیورآلات زنانه از فروشگاه بدلیجات و زیورآلات رام آنلاین؛ RAM ONLINE.');
  document.getElementById('productSeoSchema')?.remove();
 }
 function syncProductRoute(){
@@ -449,7 +460,7 @@ function addDetailToCart(id){
 async function shareProduct(id){
  const p=products.find(x=>String(x.id)===String(id));
  const url='https://raminjavaher.ir/?product='+encodeURIComponent(String(id));
- const shareData={title:(p?.name||'محصول')+' | رام تک',text:'مشاهده مشخصات و ثبت سفارش در رام تک',url};
+ const shareData={title:(p?.name||'محصول')+' | رام آنلاین',text:'مشاهده مشخصات و ثبت سفارش در رام آنلاین',url};
  try{
   if(navigator.share){await navigator.share(shareData);return;}
   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('لینک محصول کپی شد؛ می‌توانید آن را برای مشتری ارسال کنید.');return;}
@@ -895,7 +906,7 @@ function renderAdminProducts(){
   const stockClass=stock<=3?'stock-alert':'stock-ok';
   const stockLabel=stock<=0?'ناموجود':stock<=3?'نیازمند تأمین موجودی':'موجودی کافی';
   return `<div class="admin-product row">
-   <img src="${esc(p.image_url||'')}" loading="lazy" decoding="async" onerror="this.style.display='none'">
+   <img src="${esc(imageDeliveryUrl(p.image_url||''))}" data-original-src="${esc(p.image_url||'')}" loading="lazy" decoding="async" onerror="if(!this.dataset.fallbackTried){this.dataset.fallbackTried='1';this.src=this.dataset.originalSrc}else{this.style.display='none'}">
    <div class="grow"><b>${esc(p.name)}</b>
     <div class="small">کد: ${esc(p.code||'—')} | دسته: ${esc(categoryName(p))} | قیمت: ${money(p.sale_price)} | موجودی: ${stock.toLocaleString('fa-IR')}</div>
     <span class="badge">${p.is_active?'فعال':'غیرفعال'}</span> <span class="badge ${stockClass}">${stockLabel}</span>
@@ -1126,7 +1137,7 @@ function showOrderDetails(id){
 
  const rows=(o.items||[]).map(i=>`
   <tr>
-   <td>${i.product?.image_url?`<img class="order-item-image" src="${esc(i.product.image_url)}" alt="${esc(i.product?.name||'محصول')}" loading="lazy" decoding="async">`:'—'}</td>
+   <td>${i.product?.image_url?`<img class="order-item-image" src="${esc(imageDeliveryUrl(i.product.image_url))}" alt="${esc(i.product?.name||'محصول')}" loading="lazy" decoding="async">`:'—'}</td>
    <td>${esc(i.product?.name||('محصول شماره '+i.product_id))}</td>
    <td>${Number(i.quantity||0).toLocaleString('fa-IR')}</td>
    <td>${money(i.unit_price)}</td>
@@ -1234,7 +1245,7 @@ function printOrder(id){
 
  const rows=(o.items||[]).map(i=>`
   <tr>
-   <td>${i.product?.image_url?`<img src="${esc(i.product.image_url)}" loading="lazy" decoding="async" style="width:65px;height:65px;object-fit:cover;border-radius:8px">`:'—'}</td>
+   <td>${i.product?.image_url?`<img src="${esc(imageDeliveryUrl(i.product.image_url))}" loading="lazy" decoding="async" style="width:65px;height:65px;object-fit:cover;border-radius:8px">`:'—'}</td>
    <td>${esc(i.product?.name||i.product_id)}</td>
    <td>${Number(i.quantity)}</td>
    <td>${money(i.unit_price)}</td>
@@ -1253,8 +1264,8 @@ function printOrder(id){
  <meta charset="utf-8">
  <title>سفارش ${esc(id)}</title>
  <body style="font-family:Tahoma,Arial;padding:25px;color:#30271f">
- <h2>فروشگاه بدلیجات و زیورآلات رام تک</h2>
- <p>RAM TAK</p>
+ <h2>فروشگاه بدلیجات و زیورآلات رام آنلاین</h2>
+ <p>RAM ONLINE</p>
  <hr>
  <h3>فاکتور سفارش شماره ${esc(id)}</h3>
  <p>مشتری: ${esc(c.full_name||'—')} - موبایل: ${esc(c.mobile||'—')}</p>
