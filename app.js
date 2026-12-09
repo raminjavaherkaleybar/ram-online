@@ -22,6 +22,22 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const msg=(id,text,type='')=>{$(id).innerHTML=text?`<div class="notice ${type}">${esc(text)}</div>`:''};
 const errText=e=>e?.message||e?.error_description||String(e||'خطای نامشخص');
 
+// Fast first paint: reuse the last public catalog immediately, then refresh it
+// from Supabase in the background. Storage quota/private-mode errors are harmless.
+const CATALOG_CACHE_VERSION='v1';
+function readCatalogCache(key){
+ try{
+  const raw=localStorage.getItem('ram-online-'+CATALOG_CACHE_VERSION+'-'+key);
+  return raw?JSON.parse(raw):null;
+ }catch(_){return null}
+}
+function writeCatalogCache(key,value){
+ try{
+  const raw=JSON.stringify(value);
+  if(raw.length<3500000)localStorage.setItem('ram-online-'+CATALOG_CACHE_VERSION+'-'+key,raw);
+ }catch(_){}
+}
+
 /* احراز هویت مشتری با OTP؛ فضای ذخیره‌سازی جدا از ورود مدیر */
 const customerAuth=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
  auth:{storageKey:'ram-online-customer-auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}
@@ -259,18 +275,25 @@ async function init(){
  await renderCustomerAccount();
 }
 
-async function loadCategories(){
- const {data,error}=await db.from('categories').select('id,name').order('id');
- if(error){
-  console.error(error);
-  msg('productMsg','خطا در دریافت دسته‌بندی‌ها: '+errText(error),'error');
-  return;
- }
- categories=data||[];
+function renderCategories(){
  $('categories').innerHTML='<button class="cat active" data-filter="all">همه محصولات</button>'+
   categories.map(c=>`<button class="cat" data-filter="${esc(c.id)}">${esc(c.name)}</button>`).join('');
  $('pCategory').innerHTML=categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
  renderDiscoverySections();
+}
+async function loadCategories(){
+ const cached=readCatalogCache('categories');
+ if(Array.isArray(cached)){categories=cached;renderCategories();}
+ try{
+  const {data,error}=await db.from('categories').select('id,name').order('id');
+  if(error)throw error;
+  categories=data||[];
+  writeCatalogCache('categories',categories);
+  renderCategories();
+ }catch(error){
+  console.error('بارگذاری دسته‌بندی‌ها:',error);
+  if(!categories.length)msg('productMsg','خطا در دریافت دسته‌بندی‌ها: '+errText(error),'error');
+ }
 }
 
 $('categories').addEventListener('click',e=>{
@@ -282,8 +305,16 @@ $('categories').addEventListener('click',e=>{
 });
 
 async function loadProducts(){
- $('productCount').textContent='در حال دریافت محصولات...';
- $('products').innerHTML='<div class="empty">در حال دریافت محصولات...</div>';
+ const cached=readCatalogCache('products');
+ if(Array.isArray(cached)){
+  products=cached;
+  renderProducts();
+  renderDiscoverySections();
+  $('productCount').textContent=products.length.toLocaleString('fa-IR')+' محصول';
+ }else{
+  $('productCount').textContent='در حال دریافت محصولات...';
+  $('products').innerHTML='<div class="empty">در حال دریافت محصولات...</div>';
+ }
  const controller=new AbortController();
  let timeout;
  try{
@@ -298,13 +329,16 @@ async function loadProducts(){
   const {data,error}=await Promise.race([request,deadline]);
   if(error)throw error;
   products=data||[];
+  writeCatalogCache('products',products);
   renderProducts();
   renderDiscoverySections();
-  $('productCount').textContent=products.length+' محصول';
+  $('productCount').textContent=products.length.toLocaleString('fa-IR')+' محصول';
  }catch(error){
   console.error('بارگذاری محصولات:',error);
-  $('productCount').textContent='دریافت محصولات ناموفق بود';
-  $('products').innerHTML='<div class="empty">خطا در دریافت محصولات: '+esc(errText(error))+'</div>';
+  $('productCount').textContent=products.length
+   ?products.length.toLocaleString('fa-IR')+' محصول (نمایش نسخه ذخیره‌شده)'
+   :'دریافت محصولات ناموفق بود';
+  if(!products.length)$('products').innerHTML='<div class="empty">خطا در دریافت محصولات: '+esc(errText(error))+'</div>';
  }finally{
   if(timeout)clearTimeout(timeout);
  }
