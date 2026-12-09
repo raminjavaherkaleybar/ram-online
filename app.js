@@ -48,7 +48,7 @@ async function loadCustomerOrders(){
    return;
   }
   const {data:orders,error:ordersError}=await customerAuth.from('orders')
-   .select('id,customer_id,total_amount,shipping_cost,status,tracking_code,created_at,payment_status')
+   .select('id,customer_id,total_amount,shipping_cost,status,tracking_code,tracking_token,created_at,payment_status')
    .in('customer_id',customerIds).order('created_at',{ascending:false}).limit(100);
   if(ordersError)throw ordersError;
   if(!orders||!orders.length){
@@ -71,7 +71,8 @@ async function loadCustomerOrders(){
     '<p>تعداد کالا: '+quantity.toLocaleString('fa-IR')+'</p>'+
     '<p>مبلغ کل: <b>'+money(o.total_amount)+'</b></p>'+
     '<p>هزینه ارسال: '+money(o.shipping_cost)+'</p>'+
-    '<p>کد رهگیری: '+(o.tracking_code?'<b>'+esc(o.tracking_code)+'</b>':'هنوز ثبت نشده')+'</p>'+
+    '<p>کد رهگیری پستی: '+(o.tracking_code?'<b>'+esc(o.tracking_code)+'</b>':'هنوز ثبت نشده')+'</p>'+
+    (o.tracking_token?'<p>کد محرمانه پیگیری: <b dir="ltr">'+esc(o.tracking_token)+'</b></p>':'')+
     '</article>';
   }).join('');
  }catch(error){
@@ -652,7 +653,7 @@ $('checkoutForm').addEventListener('submit',async e=>{
 
   const subtotal=cartSubtotal();
   msg('checkoutMsg','در حال ثبت سفارش...');
-  const {data,error}=await db.rpc('create_store_order',payload);
+  const {data,error}=await db.rpc('create_store_order_with_tracking',payload);
   if(error)throw error;
 
   const result=Array.isArray(data)?data[0]:data;
@@ -676,7 +677,7 @@ $('checkoutForm').addEventListener('submit',async e=>{
     هزینه ارسال: ${money(savedShipping)}<br>
     مبلغ نهایی: <b>${money(savedTotal)}</b><br>
     
-    این شماره را برای پیگیری نگه دارید.
+    ${result.tracking_token ? '<hr><b>کد محرمانه پیگیری سفارش</b><br><code dir="ltr" style="display:inline-block;padding:8px 10px;margin:7px 0;background:#f5eee3;border-radius:8px;user-select:all;word-break:break-all">'+esc(result.tracking_token)+'</code><br><small>این کد را نگه دارید؛ برای مشاهده وضعیت سفارش در بخش «پیگیری سفارش» به آن نیاز دارید.</small>' : '<br><small>کد پیگیری اختصاصی در پاسخ ثبت سفارش دریافت نشد؛ لطفاً از حساب مشتری یا پشتیبانی پیگیری کنید.</small>'}
     ${result.rubika_link_code ? '<hr><b>اتصال خودکار به ربات روبیکا</b><br>برای اتصال حساب و دریافت اطلاعات پرداخت، روی دکمه زیر بزنید:<br><a class="btn" style="display:inline-block;text-decoration:none;margin:10px 0" href="https://rubika.ir/RaminJavaherBot?start=' + encodeURIComponent(result.rubika_link_code) + '" target="_blank" rel="noopener">اتصال به ربات و دریافت اطلاعات پرداخت</a><br><details><summary class="small" style="cursor:pointer">اگر دکمه کار نکرد، کد را دستی وارد کنید</summary><b dir="ltr" style="font-size:15px;letter-spacing:1px;word-break:break-all">' + esc(result.rubika_link_code) + '</b></details><br><small>این کد فقط ۱۰ دقیقه اعتبار دارد و یک‌بار قابل استفاده است.</small>' : ''}`;
   }
   await loadProducts();
@@ -691,38 +692,39 @@ $('checkoutForm').addEventListener('submit',async e=>{
 
 $('trackingForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const orderId=Number(normalizeDigits($('trackOrderId').value).trim());
- const mobile=normalizeDigits($('trackMobile').value).replace(/\D/g,'');
- if(!Number.isSafeInteger(orderId)||orderId<=0){
-  msg('trackingResult','شماره سفارش معتبر نیست.','error');
-  return;
- }
- if(!/^09\d{9}$/.test(mobile)){
-  msg('trackingResult','شماره موبایل باید ۱۱ رقم و با 09 شروع شود.','error');
+ const token=normalizeDigits($('trackToken').value).trim().toLowerCase();
+ const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+ if(!uuidPattern.test(token)){
+  msg('trackingResult','کد پیگیری معتبر نیست. کد کامل ۳۶ کاراکتری را وارد کنید.','error');
   return;
  }
 
  const btn=$('trackBtn');
  btn.disabled=true;
- msg('trackingResult','در حال بررسی سفارش...');
+ msg('trackingResult','در حال بررسی امن سفارش...');
  try{
-  const {data,error}=await db.rpc('track_store_order',{p_order_id:orderId,p_mobile:mobile});
+  const {data,error}=await db.rpc('track_store_order',{p_token:token});
   if(error)throw error;
   const order=Array.isArray(data)?data[0]:data;
-  if(!order)throw new Error('سفارشی پیدا نشد.');
+  if(!order)throw new Error('سفارشی با این کد پیگیری پیدا نشد.');
 
+  const orderId=order.order_id??order.id;
   const date=order.created_at?new Date(order.created_at).toLocaleString('fa-IR'):'—';
+  const items=Array.isArray(order.items)?order.items:[];
+  const itemRows=items.length?'<h4>اقلام سفارش</h4><ul>'+items.map(item=>
+   '<li>'+esc(item.name||'محصول')+' — '+Number(item.quantity||0).toLocaleString('fa-IR')+' عدد — '+money(item.unit_price)+'</li>'
+  ).join('')+'</ul>':'';
   $('trackingResult').innerHTML=`<div class="notice ok">
-   <h3>اطلاعات سفارش شماره ${esc(order.id)}</h3>
+   <h3>اطلاعات سفارش شماره ${esc(orderId)}</h3>
    <p><b>وضعیت سفارش:</b> ${esc(statusLabel(order.status))}</p>
    <p><b>تاریخ ثبت:</b> ${esc(date)}</p>
-   <p><b>هزینه ارسال:</b> ${money(order.shipping_cost)}</p>
    <p><b>مبلغ نهایی سفارش:</b> ${money(order.total_amount)}</p>
    <p><b>کد رهگیری پستی:</b> ${order.tracking_code?esc(order.tracking_code):'هنوز ثبت نشده است'}</p>
+   ${itemRows}
   </div>`;
  }catch(error){
-  console.error(error);
-  msg('trackingResult','سفارش پیدا نشد یا اطلاعات واردشده صحیح نیست.','error');
+  console.error('پیگیری امن سفارش:',error);
+  msg('trackingResult','سفارشی با این کد پیدا نشد یا کد پیگیری صحیح نیست.','error');
  }finally{
   btn.disabled=false;
  }
