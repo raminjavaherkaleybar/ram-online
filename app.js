@@ -7,12 +7,8 @@ const $=id=>document.getElementById(id);
 // Route public Supabase product images through the cached image CDN.
 // Keep the original Storage URL in the database; only transform delivery URLs.
 function imageDeliveryUrl(value){
- if(!value)return '';
- try{
-  const u=new URL(String(value),location.href);
-  if(u.protocol!=='https:'||u.hostname!=='pbexlgscthtasixhtljd.supabase.co'||!u.pathname.startsWith('/storage/v1/object/public/product-images/'))return String(value);
-  return 'https://wsrv.nl/?url='+encodeURIComponent(u.href)+'&maxage=1y';
- }catch(_){return String(value)}
+ // Use the original public Supabase Storage URL directly; avoid third-party image proxies.
+ return value ? String(value) : '';
 }
 
 
