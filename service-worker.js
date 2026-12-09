@@ -1,5 +1,5 @@
-const CACHE='ram-online-shell-v1';
-const SHELL=['/','/manifest.webmanifest','/assets/ram-online-experience.css','/assets/ram-online-experience.js','/assets/ram-online-app-icon.svg'];
+const CACHE='ram-online-shell-v2';
+const SHELL=['/','/app.js','/assets/vendor/supabase.js','/manifest.webmanifest','/assets/ram-online-experience.css','/assets/ram-online-experience.js','/assets/ram-online-app-icon.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ram-online-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
