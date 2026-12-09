@@ -247,7 +247,8 @@ async function init(){
  // Start catalog requests immediately so a slow province/city file cannot
  // leave the product list stuck on its initial loading message.
  const catalogTasks=Promise.allSettled([loadCategories(),loadProducts()]);
- await initLocationSelectors();
+ // Do not block the storefront on the optional province/city list.
+ void initLocationSelectors();
  await catalogTasks;
  restoreCart();
  await loadShippingSettings();
