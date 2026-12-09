@@ -4,6 +4,17 @@ const SUPABASE_URL='https://pbexlgscthtasixhtljd.supabase.co';
 const SUPABASE_KEY='sb_publishable_m3bQ0jW52reNcEBzgVLjeQ_aU7p4jnT';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+// Route public Supabase product images through the cached image CDN.
+// Keep the original Storage URL in the database; only transform delivery URLs.
+function imageDeliveryUrl(value){
+ if(!value)return '';
+ try{
+  const u=new URL(String(value),location.href);
+  if(u.protocol!=='https:'||u.hostname!=='pbexlgscthtasixhtljd.supabase.co'||!u.pathname.startsWith('/storage/v1/object/public/product-images/'))return String(value);
+  return 'https://wsrv.nl/?url='+encodeURIComponent(u.href)+'&maxage=1y';
+ }catch(_){return String(value)}
+}
+
 
 let categories=[],products=[],adminProducts=[],cart=[],adminOrders=[];
 let currentFilter='all',isAdmin=false;
@@ -326,7 +337,7 @@ function renderProducts(){
  $('products').innerHTML=list.length?list.map(p=>{
   const stock=Number(p.stock||0);
   return `<article class="product">
-   <a class="product-image" href="/products/${Number(p.id)}/" aria-label="مشاهده ${esc(p.name)}" onclick="event.preventDefault();openProduct(${Number(p.id)})"><img src="${esc(p.image_url||'')}" width="800" height="800" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></a>
+   <a class="product-image" href="/products/${Number(p.id)}/" aria-label="مشاهده ${esc(p.name)}" onclick="event.preventDefault();openProduct(${Number(p.id)})"><img src="${esc(imageDeliveryUrl(p.image_url||''))}" width="800" height="800" alt="${esc(p.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'"></a>
    <div class="product-body">
     <h3>${esc(p.name)}</h3>
     <div class="price">${money(productPrice(p))}${Number(p.discount_price)>0?` <span class="old">${money(p.sale_price)}</span>`:''}</div>
@@ -345,7 +356,7 @@ function productGallery(p){
  let extra=[];
  try{extra=Array.isArray(raw)?raw:(typeof raw==='string'?(raw.trim().startsWith('[')?JSON.parse(raw):raw.split(/[,\n]/)):[])}catch(e){extra=[]}
  const urls=[p.image_url,...extra].map(x=>typeof x==='string'?x:(x?.url||x?.image_url||'')).filter(Boolean);
- return [...new Set(urls)];
+ return [...new Set(urls)].map(imageDeliveryUrl);
 }
 const HOME_SEO={title:document.title,description:document.querySelector('meta[name="description"]')?.content||'فروشگاه رام تک؛ خرید اینترنتی بدلیجات و زیورآلات زنانه.',canonical:'https://raminjavaher.ir/'};
 function setMeta(selector,attribute,value){
@@ -1126,7 +1137,7 @@ function showOrderDetails(id){
 
  const rows=(o.items||[]).map(i=>`
   <tr>
-   <td>${i.product?.image_url?`<img class="order-item-image" src="${esc(i.product.image_url)}" alt="${esc(i.product?.name||'محصول')}" loading="lazy" decoding="async">`:'—'}</td>
+   <td>${i.product?.image_url?`<img class="order-item-image" src="${esc(imageDeliveryUrl(i.product.image_url))}" alt="${esc(i.product?.name||'محصول')}" loading="lazy" decoding="async">`:'—'}</td>
    <td>${esc(i.product?.name||('محصول شماره '+i.product_id))}</td>
    <td>${Number(i.quantity||0).toLocaleString('fa-IR')}</td>
    <td>${money(i.unit_price)}</td>
@@ -1234,7 +1245,7 @@ function printOrder(id){
 
  const rows=(o.items||[]).map(i=>`
   <tr>
-   <td>${i.product?.image_url?`<img src="${esc(i.product.image_url)}" loading="lazy" decoding="async" style="width:65px;height:65px;object-fit:cover;border-radius:8px">`:'—'}</td>
+   <td>${i.product?.image_url?`<img src="${esc(imageDeliveryUrl(i.product.image_url))}" loading="lazy" decoding="async" style="width:65px;height:65px;object-fit:cover;border-radius:8px">`:'—'}</td>
    <td>${esc(i.product?.name||i.product_id)}</td>
    <td>${Number(i.quantity)}</td>
    <td>${money(i.unit_price)}</td>
